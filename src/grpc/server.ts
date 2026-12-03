@@ -7,7 +7,7 @@ import {
 } from '@grpc/grpc-js';
 import { TLogger } from '../types';
 import { wait } from '../utils';
-import { AbstractGrpcError } from './errors';
+import { AbstractGrpcError, isClientGrpcStatus } from './errors';
 
 export { ServerOptions };
 
@@ -27,7 +27,11 @@ export abstract class GrpcServer <IMethods extends UntypedServiceImplementation,
         try {
           await handler(call, callback);
         } catch (err) {
-          this.logger.error(`GrpcServer error in method ${methodName}`, err, call?.request?.toObject?.());
+          if (err instanceof AbstractGrpcError && isClientGrpcStatus(err.code)) {
+            this.logger.warn(`GrpcServer error in method ${methodName}`, err, call?.request?.toObject?.());
+          } else {
+            this.logger.error(`GrpcServer error in method ${methodName}`, err, call?.request?.toObject?.());
+          }
 
           if (err instanceof AbstractGrpcError) {
             return callback(err);

@@ -1,5 +1,18 @@
 import { Metadata, StatusObject, status as Status } from '@grpc/grpc-js';
 
+const CLIENT_GRPC_STATUSES = new Set<Status>([
+  Status.INVALID_ARGUMENT,
+  Status.NOT_FOUND,
+  Status.ALREADY_EXISTS,
+  Status.FAILED_PRECONDITION,
+  Status.OUT_OF_RANGE,
+  Status.PERMISSION_DENIED,
+  Status.UNAUTHENTICATED,
+]);
+
+export const isClientGrpcStatus = (code: Status | undefined): boolean =>
+  code !== undefined && CLIENT_GRPC_STATUSES.has(code);
+
 export class AbstractGrpcError<MetadataType extends { [_: string]: string | number | Buffer }> extends Error implements StatusObject {
   public static readonly Statuses = Status;
 
