@@ -2,7 +2,7 @@ import * as grpc from '@grpc/grpc-js';
 import { ClientOptions, ServiceError } from '@grpc/grpc-js';
 import { TLogger } from '../types';
 import { callWithTimeout, wait } from '../utils';
-import { AbstractGrpcError } from './errors';
+import { AbstractGrpcError, isClientGrpcStatus } from './errors';
 
 export { ClientOptions };
 export { ServiceError };
@@ -272,7 +272,13 @@ export abstract class GrpcClient <C extends grpc.Client> {
   }
 
   protected handleGrpcError (error: ServiceError, request: QueuedRequest) {
-    this.logger.error('GrpcClient error (grpc)', { data: JSON.parse(JSON.stringify(error)) }, request);
+    const context = { data: JSON.parse(JSON.stringify(error)) };
+
+    if (isClientGrpcStatus(error.code)) {
+      this.logger.warn('GrpcClient error (grpc)', context, request);
+    } else {
+      this.logger.error('GrpcClient error (grpc)', context, request);
+    }
   }
 
   protected getGrpcOptions (): ClientOptions {
